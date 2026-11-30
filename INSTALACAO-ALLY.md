@@ -26,6 +26,8 @@ No Ally, as cinco peças estão em `~/Games/ScreamerRally-Recomp/artes/` e aplic
 
 ### Imagem da corrida e comandos
 
+Em **Gameplay → Race conditions**, a opção **No fog** usa céu aberto nas etapas com neblina. As etapas noturnas conservam o céu escuro e os faróis, com a neblina de distância desligada. A preferência fica em `data/settings.ini`, na seção `[gameplay]`, como `conditions = no_fog`.
+
 O perfil final usa tela cheia sem bordas, 1920×1080, aspecto 16:9, escala interna de 100%, interpolação ligada e limite de 60 FPS no Gamescope. O modo exclusivo de 1920×1080 a 60 Hz também foi testado. O cenário 3D ganha campo de visão nas laterais. Imagens 2D fixas, como a tela de carregamento, conservam a proporção original. A física está na taxa padrão do projeto, 33 passos por segundo.
 
 | Comando | Controle do Ally |

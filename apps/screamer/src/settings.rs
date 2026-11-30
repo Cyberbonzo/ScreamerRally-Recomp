@@ -67,7 +67,7 @@ pub struct Settings {
     pub menu_buttons: bool,
     pub unlock_all: bool,
     /// The races' condition (`gameplay.conditions`): 0 the game's choice (night and fog in
-    /// some championship stages), 1 day, 2 night, 3 fog (`sr_runtime::conditions`).
+    /// some championship stages), 1 day, 2 night, 3 fog, 4 no fog (`sr_runtime::conditions`).
     pub conditions: u8,
     /// Simulation steps per second (25, 33 or 50).
     pub simulation_rate: u32,
@@ -335,7 +335,7 @@ impl Settings {
              ; all tracks and cars selectable; your saved progress is not changed\n\
              unlock_all = {}\n\
              ; races at night or in fog: game (as the game chooses: some championship stages), day, night\n\
-             ; or fog (every race; changes at once, mid-race too; Stadium has no night)\n\
+             ; or fog on every race; no_fog keeps the original time of day and clears fog\n\
              conditions = {}\n\
              ; simulation steps per second: 33 (as 1997 hardware ran the game; default), 50 or 25. The car\n\
              ; physics depends on it (at 50 cars slide more); the picture stays smooth at any rate\n\
@@ -395,7 +395,7 @@ impl Settings {
             on_off(self.menu_buttons),
             p.vibration.key(),
             on_off(self.unlock_all),
-            ["game", "day", "night", "fog"][self.conditions.min(3) as usize],
+            ["game", "day", "night", "fog", "no_fog"][self.conditions.min(sr_runtime::conditions::NO_FOG) as usize],
             self.simulation_rate,
             sources(&p.steer),
             sources(&p.accelerate),
@@ -568,6 +568,7 @@ impl Settings {
                     "day" => Some(1),
                     "night" => Some(2),
                     "fog" => Some(3),
+                    "no_fog" => Some(sr_runtime::conditions::NO_FOG),
                     _ => None,
                 }
                 .map(|x| s.conditions = x)

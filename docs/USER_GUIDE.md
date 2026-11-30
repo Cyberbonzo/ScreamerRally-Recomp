@@ -117,6 +117,9 @@ once, also in the middle of a race: the sky, the lights, the fog and the cars' h
 switch as if the race had been loaded that way. Stadium has no night (the game has no night
 pictures for it): there, Night keeps the day, Fog works.
 
+On the Ally build, **No fog** follows each stage's time of day. Foggy stages use their clear
+daylight scenery. Night stages keep their sky and headlights with the distance fog disabled.
+
 ## Display
 
 * **Resolution** (Display, under Window) depends on the window mode:

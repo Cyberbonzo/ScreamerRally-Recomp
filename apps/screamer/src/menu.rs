@@ -268,9 +268,9 @@ pub fn build(s: &Settings, crt: &sr_crt::SharedCrt) -> Menu {
                 top(choice(
                     "conditions",
                     "Race conditions",
-                    &["Game's choice", "Day", "Night", "Fog"],
-                    s.conditions.min(3) as usize,
-                    "Night or fog on every race (Stadium has no night). Changes at once, mid-race too.",
+                    &["Game's choice", "Day", "Night", "Fog", "No fog"],
+                    s.conditions.min(sr_runtime::conditions::NO_FOG) as usize,
+                    "No fog clears foggy stages and keeps night races dark. Changes apply mid-race.",
                 )),
                 section("Driving"),
                 top(choice(
@@ -458,7 +458,7 @@ pub fn apply(ctx: &Context, menu: &mut Menu) {
                 sr_runtime::autopilot::set(index(menu, "autopilot") == 1);
             }
             "conditions" => {
-                s.conditions = index(menu, "conditions").min(3) as u8;
+                s.conditions = index(menu, "conditions").min(sr_runtime::conditions::NO_FOG as usize) as u8;
                 sr_runtime::conditions::set(s.conditions);
             }
             "unlock_all" => {

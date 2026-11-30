@@ -105,12 +105,13 @@ pub const GAME: u8 = 0;
 pub const DAY: u8 = 1;
 pub const NIGHT: u8 = 2;
 pub const FOG: u8 = 3;
+pub const NO_FOG: u8 = 4;
 
 static FORCED: AtomicU8 = AtomicU8::new(GAME);
 
 /// The setting (applied at the next race frame).
 pub fn set(v: u8) {
-    FORCED.store(v.min(FOG), Ordering::Relaxed);
+    FORCED.store(v.min(NO_FOG), Ordering::Relaxed);
 }
 
 pub fn get() -> u8 {
@@ -118,11 +119,12 @@ pub fn get() -> u8 {
 }
 
 /// The condition the setting asks for (`None`: the game's own).
-fn wanted() -> Option<u32> {
-    match get() {
+fn wanted(setting: u8, original: u32) -> Option<u32> {
+    match setting {
         DAY => Some(0),
         NIGHT => Some(1),
         FOG => Some(2),
+        NO_FOG if original == 2 => Some(0),
         _ => None,
     }
 }
@@ -155,6 +157,8 @@ struct Live {
     lacks: [Option<String>; 2],
     /// A condition asked for that the track cannot show (logged once).
     refused: Option<u32>,
+    /// The game's night fog flag was suppressed and may need restoring after a live menu change.
+    night_fog_cleared: bool,
 }
 
 static LIVE: Mutex<Option<Live>> = Mutex::new(None);
@@ -176,7 +180,7 @@ pub fn at_track_loader(m: &mut Machine, f: &HookFrame) {
     let race = unsafe { mem::rd32(at) };
     // a loading call: what the track's archives hold; a restart keeps the race's
     let lacks = if f.edx != 0 { [missing(m, 0), missing(m, 1)] } else { with(|l| l.lacks.clone()) };
-    let shown = match wanted() {
+    let shown = match wanted(get(), race) {
         Some(want) if want != race && lacks[(want & 1) as usize].is_some() => {
             if f.edx != 0 {
                 crate::info!(
@@ -260,6 +264,22 @@ fn missing(m: &Machine, bit: u32) -> Option<String> {
 /// other night assets prepared at a race's first frame; a change of the setting applied.
 pub fn race_frame(m: &mut Machine) {
     test_switch();
+    let setting = get();
+    apply_weather(m, setting);
+    let at = m.img.link(FOG_ON);
+    let night = rd(m.img.link(CONDITION)) == 1;
+    with(|l| {
+        if night && setting == NO_FOG && rd(at) != 0 {
+            unsafe { mem::wr32(at, 0) };
+            l.night_fog_cleared = true;
+        } else if l.night_fog_cleared && (!night || setting != NO_FOG) {
+            if night { unsafe { mem::wr32(at, 1) }; }
+            l.night_fog_cleared = false;
+        }
+    });
+}
+
+fn apply_weather(m: &mut Machine, setting: u8) {
     if with(|l| std::mem::take(&mut l.pending)) {
         let t0 = std::time::Instant::now();
         let (bit, lacks) = with(|l| (l.bit, l.lacks.clone()));
@@ -288,7 +308,7 @@ pub fn race_frame(m: &mut Machine) {
         }
     }
     let (ready, shown, game, bit, lacks, refused) = with(|l| (l.ready, l.shown, l.game, l.bit, l.lacks.clone(), l.refused));
-    let target = wanted().unwrap_or(game);
+    let target = wanted(setting, game).unwrap_or(game);
     if !ready || target == shown {
         if refused.is_some() {
             with(|l| l.refused = None);
@@ -303,6 +323,21 @@ pub fn race_frame(m: &mut Machine) {
         return;
     }
     switch(m, target);
+}
+
+#[cfg(test)]
+mod weather_tests {
+    use super::*;
+
+    #[test]
+    fn no_fog_only_replaces_the_fog_weather() {
+        for track_weather in 0..=2 {
+            let selected = wanted(NO_FOG, track_weather).unwrap_or(track_weather);
+            assert_eq!(selected, [0, 1, 0][track_weather as usize]);
+            assert_eq!(wanted(GAME, track_weather), None);
+            assert_eq!(wanted(FOG, track_weather), Some(2));
+        }
+    }
 }
 
 /// The track's day ground colour, as the loader computes it (`38163`) from the track's
