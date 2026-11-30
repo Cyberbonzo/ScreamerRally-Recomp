@@ -12,6 +12,12 @@ Esta adaptação parte da versão v0.1.1 de ScreamerRally-Recomp. O executável 
 
 ## Imagem e controle
 
+### Salvamento automático no Ally
+
+Copie também `tools/ally_saves.py` para a subpasta `tools` do jogo. O atalho inicia esse utilitário com o Python 3 do Bazzite. O jogo grava os resultados das provas, os perfis e os desbloqueios em `data/C/SR/CONFIG/CHOICE.DAT` e lê o mesmo arquivo ao iniciar. Os replays ficam em `data/C/SR/REPLAYS`. Para registrar uma prova completa, aguarde a tela de resultados.
+
+O utilitário verifica os arquivos durante a sessão e ao fechar. Quando detecta mudanças, mantém até seis cópias em `~/.local/share/screamer-rally/saves/`. Na abertura, recupera arquivos ausentes e um `CHOICE.DAT` truncado usando a cópia válida mais recente. Um perfil válido presente no jogo tem prioridade. Os arquivos ZIP contêm os dados do jogador e as configurações. Este mecanismo salva o progresso registrado pelo jogo, sem criar um ponto de retomada no meio da corrida.
+
 ### Artes da biblioteca Steam
 
 A capa vertical de 600×900, a cápsula horizontal de 920×430 e o fundo de 1920×620 estão em `assets/steam/`. As três ilustrações reinterpretam a caixa de PC de 1997, com o carro violeta de quatro faróis, o rival amarelo número 22 e a torre italiana. A referência é a [caixa preservada pelo Centre for Computing History](https://www.computinghistory.org.uk/det/58650/Screamer-Rally/). O logotipo transparente e o ícone SR vêm dos arquivos `assets/logo.png` e `assets/icon.png` do projeto.
